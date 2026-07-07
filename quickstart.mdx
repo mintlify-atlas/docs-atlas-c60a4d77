@@ -1,5 +1,5 @@
 ---
-title: "Get Started with Setup Mago in GitHub Actions"
+title: "Quickstart: Setup Mago in Your GitHub Actions Workflow"
 sidebarTitle: "Quickstart"
 description: "Learn how to install the Mago PHP toolchain CLI in your GitHub Actions workflow in three steps, from minimal setup to a full lint pipeline."
 ---
@@ -93,8 +93,8 @@ mago lint --reporting-format=github
 # Format all PHP files in place
 mago format
 
-# Run both lint and format in a single pass
-mago check
+# Run static analysis on the project
+mago analyze
 ```
 
 On Windows runners the same commands work without modification — Setup Mago downloads the correct `.zip` archive and installs the `mago.exe` binary transparently.

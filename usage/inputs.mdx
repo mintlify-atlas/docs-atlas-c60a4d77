@@ -31,7 +31,7 @@ Setup Mago exposes three inputs that control which version of the Mago CLI is in
 
 ## `token`
 
-<ParamField body="token" type="string" required>
+<ParamField body="token" type="string">
   A GitHub token used to authenticate requests to the GitHub API. The action queries the GitHub API when resolving `"latest"`, when resolving a version range found in `composer.json`, and when downloading the Mago CLI binary from GitHub Releases.
 
   Defaults to the automatic job token (`${{ github.token }}`), which is sufficient for the vast majority of workflows. If your workflow runs frequently and hits GitHub API rate limits, you can supply a Personal Access Token (PAT) with `public_repo` scope.
@@ -92,8 +92,8 @@ The following workflow step shows all three inputs used together. In practice yo
 
 | Input | Required | Default | Description |
 |---|---|---|---|
-| `version` | No | `""` | Version to install. Empty triggers auto-detection. |
+| `version` | No* | `""` | Version to install. Empty triggers auto-detection. |
 | `token` | No* | `${{ github.token }}` | GitHub token for API requests. |
 | `working-directory` | No | `""` | Directory to search for Composer files. |
 
-\* The `token` input has `required: true` in `action.yaml` but provides a default value of `${{ github.token }}`, so it never needs to be set manually in normal workflows.
+\* Both `version` and `token` are marked `required: true` in `action.yaml`, but each provides a default value (`""` and `${{ github.token }}` respectively), so neither needs to be set manually in normal workflows.

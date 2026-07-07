@@ -1,5 +1,5 @@
 ---
-title: "Troubleshooting Setup Mago in GitHub Actions"
+title: "Troubleshooting nhedger/setup-mago in GitHub Actions"
 sidebarTitle: "Troubleshooting"
 description: "Solutions for common problems encountered when using nhedger/setup-mago, including rate limits, missing versions, and PATH issues."
 ---
@@ -12,6 +12,8 @@ Most failures with `nhedger/setup-mago` fall into a small set of known categorie
   ```
   You have exceeded the GitHub API rate limit.
   Please try again in X seconds.
+  If you have not already done so, you can try authenticating calls to the GitHub API
+  by setting the `GITHUB_TOKEN` environment variable.
   ```
 
   **Cause:** The action makes GitHub API calls to the `carthage-software/mago` repository to find the right release and locate the correct binary asset. If those requests are unauthenticated, GitHub enforces a lower per-IP rate limit, which can be exhausted in busy CI environments or when many workflow runs trigger simultaneously.
@@ -32,6 +34,14 @@ Most failures with `nhedger/setup-mago` fall into a small set of known categorie
   - uses: nhedger/setup-mago@v1
     with:
       token: ${{ secrets.MY_PAT }}
+  ```
+
+  Alternatively, you can set the `GITHUB_TOKEN` environment variable directly on the step, as suggested by the error message itself:
+
+  ```yaml
+  - uses: nhedger/setup-mago@v1
+    env:
+      GITHUB_TOKEN: ${{ secrets.MY_PAT }}
   ```
 </Accordion>
 
