@@ -1,0 +1,39 @@
+{
+  "projectType": "infrastructure",
+  "projectName": "Setup Mago",
+  "projectDescription": "A GitHub Action that installs the Mago PHP toolchain CLI on GitHub Actions runners with automatic version detection from Composer lockfiles.",
+  "theme": "aspen",
+  "primaryColor": "#e4c67e",
+  "lightColor": "#8fc181",
+  "darkColor": "#4d503f",
+  "navigation": {
+    "groups": [
+      {
+        "group": "Get Started",
+        "pages": ["introduction", "quickstart"]
+      },
+      {
+        "group": "Usage",
+        "pages": ["usage/version-detection", "usage/inputs", "usage/examples"]
+      },
+      {
+        "group": "Reference",
+        "pages": ["reference/action", "reference/platforms", "reference/troubleshooting"]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Automatic version detection from composer.lock and composer.json",
+    "Cross-platform support: Linux, macOS, and Windows runners",
+    "Both x64 and arm64 architecture support",
+    "Falls back to latest Mago release when no version is pinned",
+    "GitHub API token support to avoid rate limiting",
+    "Configurable working directory for monorepo support"
+  ],
+  "publicApiSurface": [
+    "input: version",
+    "input: token",
+    "input: working-directory",
+    "uses: nhedger/setup-mago@v1"
+  ]
+}

@@ -1,47 +1,136 @@
 ---
-title: "Quickstart"
-description: "Begin with a guide on the fastest path to a successful outcome"
+title: "Get Started with Setup Mago in GitHub Actions"
+sidebarTitle: "Quickstart"
+description: "Learn how to install the Mago PHP toolchain CLI in your GitHub Actions workflow in three steps, from minimal setup to a full lint pipeline."
 ---
 
-Describe how someone begins using your product. What is the first thing they need to do? Are there any prerequisites?
-
-A quickstart should take someone from zero to using your product. They'll get a quick win and a sense of what they can accomplish.
-
-## Prerequisites
-
-Before you begin, you must have:
-
-- Requirement one (for example, Node.js 18+, a free account, an API key)
-- Requirement two (for example, a compatible device, a compatible browser, a compatible operating system)
-
-## Get started
+Setup Mago integrates into any GitHub Actions workflow in minutes. By default you need nothing more than a single `uses:` line — the action reads your `composer.lock` to detect the right Mago version and places the `mago` binary on the runner's `PATH`, ready to use in the very next step. The guide below walks you from a minimal snippet to a complete, production-ready lint workflow.
 
 <Steps>
-  <Step title="Install">
-    Describe how to install your product or sign up.
 
-    ```bash
-    npm install your-package
-    ```
-  </Step>
-  <Step title="Configure">
-    Describe any setup or configuration needed before first use.
+<Step title="Add the action to your workflow">
 
-    ```bash
-    your-cli init
-    ```
-  </Step>
-  <Step title="Run it">
-    Show the first thing a user does to see it working.
+The simplest possible setup omits every input. The action will look for `carthage-software/mago` in your `composer.lock`, and install that version automatically. If no entry is found, it falls back to the latest stable release.
 
-    ```bash
-    your-cli start
-    ```
-  </Step>
-</Steps>
+```yaml
+- name: Setup Mago
+  uses: nhedger/setup-mago@v1
+
+- name: Run Mago
+  run: mago lint --reporting-format=github
+```
+
+The `--reporting-format=github` flag emits annotations directly in the GitHub Actions UI, highlighting lint violations inline on the diff.
+
+<Note>
+  The action uses the GitHub API to resolve and download Mago releases. By
+  default it authenticates with the job's built-in `GITHUB_TOKEN`. In
+  repositories with very high workflow concurrency, you may hit the anonymous
+  API rate limit — pass an explicit `token` input to avoid this:
+
+  ```yaml
+  - name: Setup Mago
+    uses: nhedger/setup-mago@v1
+    with:
+      token: ${{ secrets.GITHUB_TOKEN }}
+  ```
+</Note>
+
+</Step>
+
+<Step title="Choose a version">
+
+**Automatic detection (recommended)** — omit the `version` input and the action resolves the version for you using the following priority order:
+
+1. The `version` input, if provided.
+2. The version of `carthage-software/mago` pinned in `composer.lock`.
+3. The version constraint in `composer.json` (`require-dev` or `require`).
+4. The latest stable release as a final fallback.
+
+If your `composer.lock` or `composer.json` lives in a subdirectory, point the action to it with `working-directory`:
+
+```yaml
+- name: Setup Mago
+  uses: nhedger/setup-mago@v1
+  with:
+    working-directory: ./backend
+```
+
+**Explicit version** — pin a specific release when you want full control over upgrades, regardless of what's in your Composer files:
+
+```yaml
+- name: Setup Mago
+  uses: nhedger/setup-mago@v1
+  with:
+    version: "0.7.0"
+```
+
+**Latest version** — always install the newest stable release:
+
+```yaml
+- name: Setup Mago
+  uses: nhedger/setup-mago@v1
+  with:
+    version: latest
+```
 
 <Tip>
-  Give people a way to get help. This could be a link to a support page, a chat with a customer support agent, or a forum for your product.
-
-  Example: Need help? Reach out to us at [support@yourcompany.com](mailto:support@yourcompany.com).
+  Pinning the version via `composer.lock` (the default, no-input approach) is
+  the most reliable option — it guarantees CI always uses the exact same
+  version as your local development environment.
 </Tip>
+
+</Step>
+
+<Step title="Run Mago commands">
+
+Once the action completes, the `mago` binary is available on the `PATH` for all subsequent steps in the job. Use it like any locally-installed CLI tool:
+
+```bash
+# Lint the project and surface violations as GitHub annotations
+mago lint --reporting-format=github
+
+# Format all PHP files in place
+mago format
+
+# Run both lint and format in a single pass
+mago check
+```
+
+On Windows runners the same commands work without modification — Setup Mago downloads the correct `.zip` archive and installs the `mago.exe` binary transparently.
+
+</Step>
+
+</Steps>
+
+## Complete Workflow Example
+
+The workflow below puts all three steps together in a realistic CI pipeline. It triggers on every push and pull request, checks out the code, installs Mago using the version from `composer.lock`, and runs the linter with GitHub-native annotations.
+
+```yaml
+# .github/workflows/lint.yaml
+name: Lint
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  lint:
+    name: Mago Lint
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Mago
+        uses: nhedger/setup-mago@v1
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Lint
+        run: mago lint --reporting-format=github
+```
+
+Save this file to `.github/workflows/lint.yaml` in your repository. From the next push onward, every pull request will display Mago lint annotations directly on the changed files.
